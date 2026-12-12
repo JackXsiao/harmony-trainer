@@ -21,7 +21,7 @@
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
-    .container { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
+    .container { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
     h1 { font-size: 1.35rem; margin: 0; color: var(--primary); }
     .subtitle { font-size: 0.88rem; color: var(--muted); margin: 2px 0 0; }
@@ -42,6 +42,31 @@
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
       padding: 20px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); margin-bottom: 16px;
+    }
+
+    /* 教學速查面板 */
+    .guide-toggle-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px;
+      padding: 10px 14px; margin-bottom: 14px; cursor: pointer; user-select: none;
+    }
+    .guide-toggle-bar strong { color: var(--primary); font-size: 0.94rem; }
+    .guide-panel {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
+      padding: 14px 16px; margin-bottom: 16px; font-size: 0.88rem;
+    }
+    .guide-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 10px;
+    }
+    .guide-box {
+      background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+    }
+    .guide-box h4 { margin: 0 0 6px; color: var(--primary); font-size: 0.9rem; }
+    .guide-box ul { margin: 0; padding-left: 18px; color: #334155; }
+    .guide-box li { margin-bottom: 3px; }
+    .sop-banner {
+      background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px;
+      padding: 8px 12px; color: #92400e; font-weight: 600;
     }
 
     .controls-bar {
@@ -94,12 +119,14 @@
     .option-btn:disabled { cursor: default; }
 
     .feedback {
-      margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-size: 0.94rem;
+      margin-top: 14px; padding: 14px 16px; border-radius: 10px; font-size: 0.94rem;
       display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
     }
     .feedback.show { display: flex; }
     .feedback.ok { background: var(--success-bg); color: var(--success); border: 1px solid #86efac; }
     .feedback.err { background: var(--danger-bg); color: var(--danger); border: 1px solid #fca5a5; }
+    .feedback-detail { flex: 1; min-width: 240px; }
+    .feedback-detail strong { display: block; font-size: 1rem; margin-bottom: 2px; }
 
     /* Verification Setup & Result */
     .verify-box { max-width: 480px; margin: 10px auto; }
@@ -136,12 +163,54 @@
     </div>
   </header>
 
+  <!-- 教學提示與速查表（自由練習模式可用） -->
+  <div id="guideWrapper">
+    <div class="guide-toggle-bar" onclick="toggleGuidePanel()">
+      <strong>📖 解題心法與結構公式速查表（點擊展開／收合教學提示）</strong>
+      <span id="guideArrow" style="font-size:0.85rem; color:var(--primary); font-weight:700;">▼ 展開提示</span>
+    </div>
+    <div id="guidePanel" class="guide-panel hidden">
+      <div class="sop-banner">
+        💡 解題三步驟鐵律：① 散音先排回「三度疊置雪人」找根音 ➔ ② 計算三度與七度音程定屬性 ➔ ③ 看「最低音 (Bass)」定轉位數字
+      </div>
+      <div class="guide-grid">
+        <div class="guide-box">
+          <h4>1. 三和弦結構口訣（由下往上）</h4>
+          <ul>
+            <li><strong>大三和弦 (Major)</strong>：大3度 + 小3度（根～五為完全五度）</li>
+            <li><strong>小三和弦 (Minor, m)</strong>：小3度 + 大3度（根～五為完全五度）</li>
+            <li><strong>減三和弦 (dim / °)</strong>：小3度 + 小3度（根～五為減五度）</li>
+            <li><strong>增三和弦 (aug / +)</strong>：大3度 + 大3度（根～五為增五度）</li>
+          </ul>
+        </div>
+        <div class="guide-box">
+          <h4>2. 七和弦結構口訣（三和弦 + 七音）</h4>
+          <ul>
+            <li><strong>大七 (maj7)</strong>：大三和弦 + 大7度</li>
+            <li><strong>屬七 (7)</strong>：大三和弦 + 小7度（唯一大三加小七）</li>
+            <li><strong>小七 (m7)</strong>：小三和弦 + 小7度</li>
+            <li><strong>半減七 (ø7)</strong>：減三和弦 + 小7度</li>
+            <li><strong>減七 (°7)</strong>：減三和弦 + 減7度（全小三度疊置）</li>
+          </ul>
+        </div>
+        <div class="guide-box">
+          <h4>3. 轉位數字低音 &amp; 小調導音提醒</h4>
+          <ul>
+            <li><strong>三和弦低音</strong>：根音＝原位(5/3)、三音＝<strong>6</strong>、五音＝<strong>6/4</strong></li>
+            <li><strong>七和弦低音</strong>：根音＝<strong>7</strong>、三音＝<strong>6/5</strong>、五音＝<strong>4/3</strong>、七音＝<strong>4/2</strong></li>
+            <li><strong>和聲小調鐵律</strong>：遇到 <strong>V</strong> 級與 <strong>vii°</strong> 級時，<strong>音階第 7 音（導音）務必升高半音</strong>！</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 認證登入前置畫面 -->
   <div id="verifySetupCard" class="card hidden">
     <div class="verify-box">
       <h2 style="margin-top:0; color:var(--primary);">🏆 實作認證與數據回傳模式</h2>
       <p style="font-size:0.9rem; color:var(--muted);">
-        系統將連續出題 <strong>20 題</strong>（混合三和弦、七和弦、轉位與調性級數），自動記錄你的<strong>完成時間、平均反應秒數、正確率與弱點類型</strong>並同步傳送給老師。
+        系統將連續出題 <strong>20 題</strong>（混合三和弦、七和弦、轉位與調性級數），自動記錄你的<strong>完成時間、平均反應秒數、正確率與弱點類型</strong>並同步傳送給老師。（認證期間將隱藏速查表與雪人提示）
       </p>
       <div class="form-group">
         <label for="studentId">學號（必填）</label>
@@ -193,19 +262,19 @@
     <div class="prompt-title" id="questionTitle">題目載入中...</div>
 
     <div class="staff-box">
-      <svg id="staffSvg" width="540" height="190" viewBox="0 0 540 190"></svg>
+      <svg id="staffSvg" width="580" height="205" viewBox="0 0 580 205"></svg>
     </div>
 
     <div class="action-row">
       <button class="btn btn-sm" onclick="playChord('block')">🔊 聽柱狀和弦</button>
       <button class="btn btn-sm" onclick="playChord('arp')">🎶 聽分解琶音</button>
-      <button class="btn btn-sm" id="btnSnowman" onclick="revealSnowman()">⛄ 排回三度雪人提示</button>
+      <button class="btn btn-sm" id="btnSnowman" onclick="revealSnowman()">⛄ 排回三度雪人提示（顯示音名與低音）</button>
     </div>
 
     <div class="options-grid" id="optionsGrid"></div>
 
     <div class="feedback" id="feedbackBox">
-      <div id="feedbackText"></div>
+      <div class="feedback-detail" id="feedbackText"></div>
       <button class="btn btn-primary btn-sm" id="nextBtn" onclick="nextQuestion()">下一題 ➔</button>
     </div>
   </div>
@@ -248,7 +317,6 @@ const VERIFY_TOTAL_Q = 20;
 // ==========================================
 const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
 const NATURAL_SEMI = [0, 2, 4, 5, 7, 9, 11];
-const ACC_TEXT = { "-2": "bb", "-1": "b", "0": "", "1": "#", "2": "x" };
 const ACC_SYM  = { "-2": "𝄫", "-1": "♭", "0": "", "1": "♯", "2": "𝄪" };
 
 function makeNote(step, acc, octave) {
@@ -259,7 +327,6 @@ function makeNote(step, acc, octave) {
 }
 
 function buildChordNotes(rootStep, rootAcc, rootOct, intervals) {
-  // intervals: array of [stepOffset, semitoneOffset]
   return intervals.map(([dStep, dSemi]) => {
     const absStep = rootStep + dStep;
     const step = absStep % 7;
@@ -277,29 +344,29 @@ const ROOTS = [
 ];
 
 const TRIAD_TYPES = [
-  { id: "maj", label: "大三和弦 (Major)", sym: "", intervals: [[0,0],[2,4],[4,7]] },
-  { id: "min", label: "小三和弦 (Minor)", sym: "m", intervals: [[0,0],[2,3],[4,7]] },
-  { id: "dim", label: "減三和弦 (Diminished)", sym: "dim", intervals: [[0,0],[2,3],[4,6]] },
-  { id: "aug", label: "增三和弦 (Augmented)", sym: "+", intervals: [[0,0],[2,4],[4,8]] }
+  { id: "maj", label: "大三和弦 (Major)", sym: "", formula: "大3度 + 小3度", intervals: [[0,0],[2,4],[4,7]] },
+  { id: "min", label: "小三和弦 (Minor)", sym: "m", formula: "小3度 + 大3度", intervals: [[0,0],[2,3],[4,7]] },
+  { id: "dim", label: "減三和弦 (Diminished)", sym: "dim", formula: "小3度 + 小3度", intervals: [[0,0],[2,3],[4,6]] },
+  { id: "aug", label: "增三和弦 (Augmented)", sym: "+", formula: "大3度 + 大3度", intervals: [[0,0],[2,4],[4,8]] }
 ];
 
 const SEVENTH_TYPES = [
-  { id: "maj7",  label: "大七和弦 (Maj7)", sym: "maj7", intervals: [[0,0],[2,4],[4,7],[6,11]] },
-  { id: "dom7",  label: "屬七和弦 (Dom7)", sym: "7", intervals: [[0,0],[2,4],[4,7],[6,10]] },
-  { id: "min7",  label: "小七和弦 (Min7)", sym: "m7", intervals: [[0,0],[2,3],[4,7],[6,10]] },
-  { id: "hdim7", label: "半減七和弦 (ø7)", sym: "ø7", intervals: [[0,0],[2,3],[4,6],[6,10]] },
-  { id: "dim7",  label: "減七和弦 (°7)", sym: "°7", intervals: [[0,0],[2,3],[4,6],[6,9]] }
+  { id: "maj7",  label: "大七和弦 (Maj7)", sym: "maj7", formula: "大三和弦 + 大7度", intervals: [[0,0],[2,4],[4,7],[6,11]] },
+  { id: "dom7",  label: "屬七和弦 (Dom7)", sym: "7", formula: "大三和弦 + 小7度", intervals: [[0,0],[2,4],[4,7],[6,10]] },
+  { id: "min7",  label: "小七和弦 (Min7)", sym: "m7", formula: "小三和弦 + 小7度", intervals: [[0,0],[2,3],[4,7],[6,10]] },
+  { id: "hdim7", label: "半減七和弦 (ø7)", sym: "ø7", formula: "減三和弦 + 小7度", intervals: [[0,0],[2,3],[4,6],[6,10]] },
+  { id: "dim7",  label: "減七和弦 (°7)", sym: "°7", formula: "減三和弦 + 減7度", intervals: [[0,0],[2,3],[4,6],[6,9]] }
 ];
 
 const KEYS = [
-  { name: "C 大調", mode: "maj", rootStep: 0, rootAcc: 0, scaleAcc: [0,0,0,0,0,0,0] },
-  { name: "G 大調", mode: "maj", rootStep: 4, rootAcc: 0, scaleAcc: [0,0,0,1,0,0,0] },
-  { name: "F 大調", mode: "maj", rootStep: 3, rootAcc: 0, scaleAcc: [0,0,0,0,0,0,-1] },
-  { name: "D 大調", mode: "maj", rootStep: 1, rootAcc: 0, scaleAcc: [1,0,0,1,0,0,0] },
-  { name: "Bb 大調", mode: "maj", rootStep: 6, rootAcc: -1, scaleAcc: [0,0,-1,0,0,0,-1] },
-  { name: "a 和聲小調", mode: "min", rootStep: 5, rootAcc: 0, scaleAcc: [0,0,0,0,1,0,0] }, // G#
-  { name: "d 和聲小調", mode: "min", rootStep: 1, rootAcc: 0, scaleAcc: [1,0,0,0,0,0,-1] }, // C#, Bb
-  { name: "e 和聲小調", mode: "min", rootStep: 2, rootAcc: 0, scaleAcc: [0,1,0,1,0,0,0] }   // D#, F#
+  { name: "C 大調", mode: "maj", rootStep: 0, rootAcc: 0, scaleAcc: [0,0,0,0,0,0,0], note: "無升降記號" },
+  { name: "G 大調", mode: "maj", rootStep: 4, rootAcc: 0, scaleAcc: [0,0,0,1,0,0,0], note: "調號 F♯" },
+  { name: "F 大調", mode: "maj", rootStep: 3, rootAcc: 0, scaleAcc: [0,0,0,0,0,0,-1], note: "調號 B♭" },
+  { name: "D 大調", mode: "maj", rootStep: 1, rootAcc: 0, scaleAcc: [1,0,0,1,0,0,0], note: "調號 F♯, C♯" },
+  { name: "Bb 大調", mode: "maj", rootStep: 6, rootAcc: -1, scaleAcc: [0,0,-1,0,0,0,-1], note: "調號 B♭, E♭" },
+  { name: "a 和聲小調", mode: "min", rootStep: 5, rootAcc: 0, scaleAcc: [0,0,0,0,1,0,0], note: "導音 G♯ 已升高" },
+  { name: "d 和聲小調", mode: "min", rootStep: 1, rootAcc: 0, scaleAcc: [1,0,0,0,0,0,-1], note: "調號 B♭，導音 C♯ 已升高" },
+  { name: "e 和聲小調", mode: "min", rootStep: 2, rootAcc: 0, scaleAcc: [0,1,0,1,0,0,0], note: "調號 F♯，導音 D♯ 已升高" }
 ];
 
 const MAJ_ROMAN = ["I", "ii", "iii", "IV", "V", "vi", "vii°"];
@@ -311,7 +378,6 @@ function invertNotes(rootNotes, invIndex) {
     const bottom = arr.shift();
     arr.push(makeNote(bottom.step, bottom.acc, bottom.octave + 1));
   }
-  // Keep within readable treble/bass range
   while (arr[0].staffPos < 18) {
     for (let i = 0; i < arr.length; i++) arr[i] = makeNote(arr[i].step, arr[i].acc, arr[i].octave + 1);
   }
@@ -337,16 +403,19 @@ function generateQuestion(forcedCat) {
     const [rStep, rAcc] = pickRandom(ROOTS);
     const type = pickRandom(TRIAD_TYPES);
     const rootNotes = buildChordNotes(rStep, rAcc, 4, type.intervals);
-    const inv = Math.floor(Math.random() * 3); // 0, 1, 2
+    const inv = Math.floor(Math.random() * 3);
     const displayNotes = invertNotes(rootNotes, inv);
     const rootName = LETTERS[rStep] + ACC_SYM[rAcc];
     const correct = `${rootName}${type.sym} ｜ ${type.label}`;
     const options = TRIAD_TYPES.map(t => `${rootName}${t.sym} ｜ ${t.label}`);
+    const spellDisplay = displayNotes.map(n => n.name).join(" - ");
+    const spellRoot = rootNotes.map(n => n.name).join(" - ");
     return {
       catLabel: "三和弦屬性",
-      title: "請辨識此三和弦的「和弦代號與屬性」：",
+      title: "請辨識此三和弦的「和弦代號與屬性」（提示：先排回三度雪人）：",
       displayNotes, rootNotes, correct, options: shuffle(options),
-      explain: `排回三度雪人後根音為 ${rootName}，結構為 ${type.label}（${rootName}${type.sym}）。`
+      formulaTag: type.formula,
+      explain: `題目由下往上為 [${spellDisplay}]；排回三度雪人後是 [${spellRoot}]，根音為 ${rootName}，結構為「${type.formula}」，故為 ${type.label}。`
     };
   }
 
@@ -360,11 +429,14 @@ function generateQuestion(forcedCat) {
     const correct = `${rootName}${type.sym} ｜ ${type.label}`;
     const others = shuffle(SEVENTH_TYPES.filter(t => t.id !== type.id)).slice(0, 3);
     const options = shuffle([type, ...others]).map(t => `${rootName}${t.sym} ｜ ${t.label}`);
+    const spellDisplay = displayNotes.map(n => n.name).join(" - ");
+    const spellRoot = rootNotes.map(n => n.name).join(" - ");
     return {
       catLabel: "七和弦屬性",
-      title: "請辨識此七和弦的「和弦代號與屬性」：",
+      title: "請辨識此七和弦的「和弦代號與屬性」（提示：找出二度相鄰音，上方即根音）：",
       displayNotes, rootNotes, correct, options,
-      explain: `排回三度雪人後根音為 ${rootName}，為 ${type.label}（${rootName}${type.sym}）。`
+      formulaTag: type.formula,
+      explain: `題目由下往上為 [${spellDisplay}]；排回三度雪人後是 [${spellRoot}]，根音為 ${rootName}，結構為「${type.formula}」，故為 ${type.label}。`
     };
   }
 
@@ -379,11 +451,13 @@ function generateQuestion(forcedCat) {
       const labels = ["三和弦 原位 (5/3)", "三和弦 第一轉位 (6)", "三和弦 第二轉位 (6/4)"];
       const correct = labels[inv];
       const options = shuffle([...labels, "七和弦 第一轉位 (6/5)"]);
+      const spellRoot = rootNotes.map(n => n.name).join(" - ");
       return {
         catLabel: "和弦轉位代號",
-        title: "請判斷此和弦的「轉位與數字低音」：",
+        title: "請判斷此和弦的「轉位與數字低音」（提示：看最低音是根、三或五音）：",
         displayNotes, rootNotes, correct, options,
-        explain: `最低音為${["根音","三音","五音"][inv]}（${displayNotes[0].name}），屬於${correct}。`
+        formulaTag: `原位 [${spellRoot}]`,
+        explain: `原位三度雪人為 [${spellRoot}]，題目最低音（Bass）是「${["根音","三音","五音"][inv]} (${displayNotes[0].name})」，因此屬於${correct}。`
       };
     } else {
       const type = pickRandom(SEVENTH_TYPES);
@@ -397,18 +471,20 @@ function generateQuestion(forcedCat) {
         "七和弦 第三轉位 (4/2)"
       ];
       const correct = labels[inv];
+      const spellRoot = rootNotes.map(n => n.name).join(" - ");
       return {
         catLabel: "和弦轉位代號",
-        title: "請判斷此七和弦的「轉位與數字低音」：",
+        title: "請判斷此七和弦的「轉位與數字低音」（提示：7 → 6/5 → 4/3 → 4/2）：",
         displayNotes, rootNotes, correct, options: shuffle(labels),
-        explain: `最低音為${["根音","三音","五音","七音"][inv]}（${displayNotes[0].name}），屬於${correct}。`
+        formulaTag: `原位 [${spellRoot}]`,
+        explain: `原位三度雪人為 [${spellRoot}]，題目最低音（Bass）是「${["根音","三音","五音","七音"][inv]} (${displayNotes[0].name})」，因此屬於${correct}。`
       };
     }
   }
 
   // cat === "roman"
   const key = pickRandom(KEYS);
-  const degree = Math.floor(Math.random() * 7); // 0..6
+  const degree = Math.floor(Math.random() * 7);
   const isSeventh = Math.random() < 0.5;
   const chordSteps = isSeventh ? [0, 2, 4, 6] : [0, 2, 4];
   const rootNotes = chordSteps.map(offset => {
@@ -423,7 +499,6 @@ function generateQuestion(forcedCat) {
   const fig = isSeventh ? ["7", "6/5", "4/3", "4/2"][inv] : ["", "6", "6/4"][inv];
   const correct = `${baseRoman}${fig}`;
 
-  // Distractors
   const pool = new Set([correct]);
   while (pool.size < 4) {
     const dDeg = Math.floor(Math.random() * 7);
@@ -431,34 +506,34 @@ function generateQuestion(forcedCat) {
     const dFig = isSeventh ? ["7", "6/5", "4/3", "4/2"][Math.floor(Math.random()*4)] : ["", "6", "6/4"][Math.floor(Math.random()*3)];
     pool.add(`${dBase}${dFig}`);
   }
+  const spellRoot = rootNotes.map(n => n.name).join(" - ");
+  const posName = isSeventh ? ["根音(原位7)","三音(一轉6/5)","五音(二轉4/3)","七音(三轉4/2)"][inv] : ["根音(原位)","三音(一轉6)","五音(二轉6/4)"][inv];
   return {
     catLabel: "調性級數與轉位",
-    title: `【${key.name}】請寫出此和弦的羅馬級數與轉位：`,
+    title: `【${key.name}】（${key.note}）請寫出此和弦的羅馬級數與轉位：`,
     displayNotes, rootNotes, correct, options: shuffle([...pool]),
-    explain: `在 ${key.name} 中，根音為第 ${degree + 1} 級（${rootNotes[0].name}），加上轉位後為 ${correct}。`
+    formulaTag: `第 ${degree + 1} 級 [${spellRoot}]`,
+    explain: `在 ${key.name}（${key.note}）中，排回三度雪人為 [${spellRoot}]，根音 ${rootNotes[0].name} 是第 ${degree + 1} 級（${baseRoman}），最低音為${posName}，合起來即為 ${correct}。`
   };
 }
 
 // ==========================================
-// 3. SVG 五線譜渲染器（含三度雪人對照）
+// 3. SVG 五線譜渲染器（含三度雪人、音名與最低音標示）
 // ==========================================
-function renderStaff(q, showSnowman) {
+function renderStaff(q, showHints) {
   const svg = document.getElementById("staffSvg");
   const topLineY = 55; // F5 = staffPos 38
-  const stepPx = 6.5;  // half-space per staff step
+  const stepPx = 6.5;
   const getY = (staffPos) => topLineY + (38 - staffPos) * stepPx;
 
   let html = "";
-  // Draw 5 staff lines
   for (let i = 0; i < 5; i++) {
     const y = topLineY + i * (stepPx * 2);
-    html += `<line x1="30" y1="${y}" x2="510" y2="${y}" stroke="#334155" stroke-width="1.3"/>`;
+    html += `<line x1="30" y1="${y}" x2="550" y2="${y}" stroke="#334155" stroke-width="1.3"/>`;
   }
-  // Treble Clef symbol
   html += `<text x="42" y="106" font-size="68" fill="#0f172a" font-family="serif">𝄞</text>`;
 
-  function drawChordColumn(notes, centerX, labelText, color) {
-    // Ledger lines
+  function drawChordColumn(notes, centerX, labelText, subTag, color, highlightBass) {
     const minPos = Math.min(...notes.map(n => n.staffPos));
     const maxPos = Math.max(...notes.map(n => n.staffPos));
     for (let p = 28; p >= minPos; p -= 2) {
@@ -470,34 +545,42 @@ function renderStaff(q, showSnowman) {
       html += `<line x1="${centerX - 18}" y1="${y}" x2="${centerX + 18}" y2="${y}" stroke="#334155" stroke-width="1.3"/>`;
     }
 
-    // Stem
     const yTop = getY(maxPos);
     const yBot = getY(minPos);
     html += `<line x1="${centerX + 7.5}" y1="${yBot}" x2="${centerX + 7.5}" y2="${Math.min(yTop - 26, yBot - 32)}" stroke="${color}" stroke-width="1.6"/>`;
 
-    // Noteheads + Accidentals (stagger seconds & accidentals)
     notes.forEach((n, idx) => {
       const y = getY(n.staffPos);
       const isSecond = idx > 0 && (n.staffPos - notes[idx - 1].staffPos === 1);
       const nx = isSecond ? centerX + 15 : centerX;
-      html += `<ellipse cx="${nx}" cy="${y}" rx="8" ry="5.5" transform="rotate(-15 ${nx} ${y})" fill="${color}"/>`;
+      const noteColor = (highlightBass && idx === 0) ? "#dc2626" : color;
+
+      html += `<ellipse cx="${nx}" cy="${y}" rx="8" ry="5.5" transform="rotate(-15 ${nx} ${y})" fill="${noteColor}"/>`;
       if (n.acc !== 0) {
         const accX = centerX - 22 - (idx % 2) * 12;
-        html += `<text x="${accX}" y="${y + 5}" font-size="18" font-weight="bold" fill="${color}">${ACC_SYM[n.acc]}</text>`;
+        html += `<text x="${accX}" y="${y + 5}" font-size="18" font-weight="bold" fill="${noteColor}">${ACC_SYM[n.acc]}</text>`;
+      }
+      // 提示或作答後顯示右側音名標記
+      if (showHints) {
+        const labelX = centerX + 28 + (idx % 2) * 24;
+        const bassSuffix = (highlightBass && idx === 0) ? " (Bass)" : "";
+        html += `<text x="${labelX}" y="${y + 4}" font-size="11.5" font-weight="700" fill="${noteColor}">${n.name}${bassSuffix}</text>`;
       }
     });
 
-    html += `<text x="${centerX}" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="${color}">${labelText}</text>`;
+    html += `<text x="${centerX}" y="175" text-anchor="middle" font-size="13" font-weight="700" fill="${color}">${labelText}</text>`;
+    if (subTag) {
+      html += `<text x="${centerX}" y="193" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">${subTag}</text>`;
+    }
   }
 
-  drawChordColumn(q.displayNotes, showSnowman ? 195 : 270, "題目和弦", "#0f172a");
+  drawChordColumn(q.displayNotes, showHints ? 175 : 280, "題目和弦", showHints ? "紅點＝最低音 (Bass)" : "", "#0f172a", showHints);
 
-  if (showSnowman) {
-    html += `<line x1="275" y1="35" x2="275" y2="155" stroke="#cbd5e1" stroke-dasharray="4 4" stroke-width="1.5"/>`;
-    html += `<text x="315" y="102" font-size="20" fill="#d97706">➔</text>`;
-    // Shift rootNotes into comfortable display octave
+  if (showHints) {
+    html += `<line x1="295" y1="30" x2="295" y2="160" stroke="#cbd5e1" stroke-dasharray="4 4" stroke-width="1.5"/>`;
+    html += `<text x="322" y="102" font-size="20" fill="#d97706">➔</text>`;
     const snowman = invertNotes(q.rootNotes, 0);
-    drawChordColumn(snowman, 395, "⛄ 三度雪人（原位）", "#d97706");
+    drawChordColumn(snowman, 415, "⛄ 三度雪人（原位）", q.formulaTag || "", "#d97706", false);
   }
 
   svg.innerHTML = html;
@@ -550,14 +633,13 @@ function playChord(mode) {
 // 5. 遊戲狀態、計時器與認證驗證引擎
 // ==========================================
 const state = {
-  appMode: "practice", // "practice" | "verify"
+  appMode: "practice",
   category: "triad",
   currentQ: null,
   answered: false,
   streak: 0,
   qStartTime: 0,
   timerInterval: null,
-  // Verification data
   studentId: "",
   studentName: "",
   verifyStartTime: 0,
@@ -568,6 +650,13 @@ const state = {
   lastReportText: ""
 };
 
+function toggleGuidePanel() {
+  const panel = document.getElementById("guidePanel");
+  const arrow = document.getElementById("guideArrow");
+  const isHidden = panel.classList.toggle("hidden");
+  arrow.textContent = isHidden ? "▼ 展開提示" : "▲ 收合提示";
+}
+
 function switchAppMode(mode) {
   clearInterval(state.timerInterval);
   state.appMode = mode;
@@ -576,6 +665,7 @@ function switchAppMode(mode) {
 
   document.getElementById("resultCard").classList.add("hidden");
   if (mode === "practice") {
+    document.getElementById("guideWrapper").classList.remove("hidden");
     document.getElementById("verifySetupCard").classList.add("hidden");
     document.getElementById("quizCard").classList.remove("hidden");
     document.getElementById("practiceControls").classList.remove("hidden");
@@ -583,6 +673,7 @@ function switchAppMode(mode) {
     document.getElementById("progressBadge").textContent = "自由練習模式";
     nextQuestion();
   } else {
+    document.getElementById("guideWrapper").classList.add("hidden");
     document.getElementById("verifySetupCard").classList.remove("hidden");
     document.getElementById("quizCard").classList.add("hidden");
   }
@@ -624,7 +715,7 @@ function startVerification() {
   document.getElementById("verifySetupCard").classList.add("hidden");
   document.getElementById("quizCard").classList.remove("hidden");
   document.getElementById("practiceControls").classList.add("hidden");
-  document.getElementById("btnSnowman").classList.add("hidden"); // 認證模式隱藏雪人提示
+  document.getElementById("btnSnowman").classList.add("hidden");
   nextQuestion();
 }
 
@@ -722,8 +813,11 @@ function handleAnswer(selectedOpt, isTimeout) {
   const fb = document.getElementById("feedbackBox");
   const fbText = document.getElementById("feedbackText");
   fb.className = `feedback show ${isCorrect ? "ok" : "err"}`;
-  const prefix = isTimeout ? `⏰ 超過 ${TIMER_LIMIT_SEC} 秒！` : (isCorrect ? `✅ 正確（${reactionSec} 秒）！` : `❌ 答錯了！`);
-  fbText.textContent = `${prefix} ${state.currentQ.explain}`;
+  const headline = isTimeout
+    ? `⏰ 超過 ${TIMER_LIMIT_SEC} 秒！正確答案是：${state.currentQ.correct}`
+    : (isCorrect ? `✅ 答對了！（耗時 ${reactionSec} 秒）` : `❌ 答錯了！正確答案是：${state.currentQ.correct}`);
+  fbText.innerHTML = `<strong>${headline}</strong><span>${state.currentQ.explain}</span>`;
+
   document.getElementById("nextBtn").textContent =
     (state.appMode === "verify" && state.verifyIndex >= VERIFY_TOTAL_Q) ? "查看認證報告 ➔" : "下一題 ➔";
 }
@@ -762,7 +856,6 @@ function finishVerification() {
 
   state.lastReportText = `【和聲學實作認證】${state.studentId} ${state.studentName}｜答對：${state.verifyCorrect}/${VERIFY_TOTAL_Q} (${accuracy})｜平均反應：${avgSec}秒｜總耗時：${totalSec}秒｜弱點：${weakness}｜時間：${nowStr}｜驗證碼：${hash}`;
 
-  // 自動傳送至 Google Sheets
   const statusEl = document.getElementById("uploadStatus");
   const payload = {
     timestamp: nowStr,
