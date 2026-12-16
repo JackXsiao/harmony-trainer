@@ -194,11 +194,11 @@
           </ul>
         </div>
         <div class="guide-box">
-          <h4>3. 轉位數字低音 &amp; 小調導音提醒</h4>
+          <h4>3. 轉位數字低音 &amp; 小調導音慣例</h4>
           <ul>
             <li><strong>三和弦低音</strong>：根音＝原位(5/3)、三音＝<strong>6</strong>、五音＝<strong>6/4</strong></li>
             <li><strong>七和弦低音</strong>：根音＝<strong>7</strong>、三音＝<strong>6/5</strong>、五音＝<strong>4/3</strong>、七音＝<strong>4/2</strong></li>
-            <li><strong>和聲小調鐵律</strong>：遇到 <strong>V</strong> 級與 <strong>vii°</strong> 級時，<strong>音階第 7 音（導音）務必升高半音</strong>！</li>
+            <li><strong>自然小調導音慣例</strong>：古典音樂慣例中，遇到具屬功能的 <strong>V 級與 vii° 級</strong>時，才將音階第 7 音（導音）升高半音；<strong>三級 (III)</strong> 維持大三和弦，導音不升高。</li>
           </ul>
         </div>
       </div>
@@ -358,19 +358,20 @@ const SEVENTH_TYPES = [
   { id: "dim7",  label: "減七和弦 (°7)", sym: "°7", formula: "減三和弦 + 減7度", intervals: [[0,0],[2,3],[4,6],[6,9]] }
 ];
 
+// 小調統一存「自然小調調號音」與「導音升半音」，僅在 V 級 (degree 4) 與 vii° 級 (degree 6) 套用導音升高
 const KEYS = [
   { name: "C 大調", mode: "maj", rootStep: 0, rootAcc: 0, scaleAcc: [0,0,0,0,0,0,0], note: "無升降記號" },
   { name: "G 大調", mode: "maj", rootStep: 4, rootAcc: 0, scaleAcc: [0,0,0,1,0,0,0], note: "調號 F♯" },
   { name: "F 大調", mode: "maj", rootStep: 3, rootAcc: 0, scaleAcc: [0,0,0,0,0,0,-1], note: "調號 B♭" },
   { name: "D 大調", mode: "maj", rootStep: 1, rootAcc: 0, scaleAcc: [1,0,0,1,0,0,0], note: "調號 F♯, C♯" },
   { name: "Bb 大調", mode: "maj", rootStep: 6, rootAcc: -1, scaleAcc: [0,0,-1,0,0,0,-1], note: "調號 B♭, E♭" },
-  { name: "a 和聲小調", mode: "min", rootStep: 5, rootAcc: 0, scaleAcc: [0,0,0,0,1,0,0], note: "導音 G♯ 已升高" },
-  { name: "d 和聲小調", mode: "min", rootStep: 1, rootAcc: 0, scaleAcc: [1,0,0,0,0,0,-1], note: "調號 B♭，導音 C♯ 已升高" },
-  { name: "e 和聲小調", mode: "min", rootStep: 2, rootAcc: 0, scaleAcc: [0,1,0,1,0,0,0], note: "調號 F♯，導音 D♯ 已升高" }
+  { name: "a 小調", mode: "min", rootStep: 5, rootAcc: 0, scaleAcc: [0,0,0,0,0,0,0], leadingStep: 4, leadingAcc: 1, note: "無調號；V/vii° 導音 G♯ 升高" },
+  { name: "d 小調", mode: "min", rootStep: 1, rootAcc: 0, scaleAcc: [0,0,0,0,0,0,-1], leadingStep: 0, leadingAcc: 1, note: "調號 B♭；V/vii° 導音 C♯ 升高" },
+  { name: "e 小調", mode: "min", rootStep: 2, rootAcc: 0, scaleAcc: [0,0,0,1,0,0,0], leadingStep: 1, leadingAcc: 1, note: "調號 F♯；V/vii° 導音 D♯ 升高" }
 ];
 
 const MAJ_ROMAN = ["I", "ii", "iii", "IV", "V", "vi", "vii°"];
-const MIN_ROMAN = ["i", "ii°", "III+", "iv", "V", "VI", "vii°"];
+const MIN_ROMAN = ["i", "ii°", "III", "iv", "V", "VI", "vii°"]; // III 為自然小調大三和弦，不升高導音
 
 function invertNotes(rootNotes, invIndex) {
   const arr = rootNotes.map(n => ({ ...n }));
@@ -487,12 +488,17 @@ function generateQuestion(forcedCat) {
   const degree = Math.floor(Math.random() * 7);
   const isSeventh = Math.random() < 0.5;
   const chordSteps = isSeventh ? [0, 2, 4, 6] : [0, 2, 4];
+
+  // 關鍵修正：小調僅在 V 級 (degree === 4) 與 vii° 級 (degree === 6) 升高導音
+  const raiseLeadingTone = key.mode === "min" && (degree === 4 || degree === 6);
   const rootNotes = chordSteps.map(offset => {
     const absStep = key.rootStep + degree + offset;
     const step = absStep % 7;
     const oct = 4 + Math.floor(absStep / 7);
-    return makeNote(step, key.scaleAcc[step], oct);
+    const acc = (raiseLeadingTone && step === key.leadingStep) ? key.leadingAcc : key.scaleAcc[step];
+    return makeNote(step, acc, oct);
   });
+
   const inv = Math.floor(Math.random() * rootNotes.length);
   const displayNotes = invertNotes(rootNotes, inv);
   const baseRoman = key.mode === "maj" ? MAJ_ROMAN[degree] : MIN_ROMAN[degree];
@@ -508,12 +514,14 @@ function generateQuestion(forcedCat) {
   }
   const spellRoot = rootNotes.map(n => n.name).join(" - ");
   const posName = isSeventh ? ["根音(原位7)","三音(一轉6/5)","五音(二轉4/3)","七音(三轉4/2)"][inv] : ["根音(原位)","三音(一轉6)","五音(二轉6/4)"][inv];
+  const minorHint = (key.mode === "min" && degree === 2) ? "（三級維持自然小調大三/大七和弦，導音不升高）" :
+                    (raiseLeadingTone ? "（具屬功能，導音依慣例升高半音）" : "");
   return {
     catLabel: "調性級數與轉位",
     title: `【${key.name}】（${key.note}）請寫出此和弦的羅馬級數與轉位：`,
     displayNotes, rootNotes, correct, options: shuffle([...pool]),
     formulaTag: `第 ${degree + 1} 級 [${spellRoot}]`,
-    explain: `在 ${key.name}（${key.note}）中，排回三度雪人為 [${spellRoot}]，根音 ${rootNotes[0].name} 是第 ${degree + 1} 級（${baseRoman}），最低音為${posName}，合起來即為 ${correct}。`
+    explain: `在 ${key.name} 中，排回三度雪人為 [${spellRoot}]，根音 ${rootNotes[0].name} 是第 ${degree + 1} 級（${baseRoman}）${minorHint}，最低音為${posName}，合起來即為 ${correct}。`
   };
 }
 
@@ -560,7 +568,6 @@ function renderStaff(q, showHints) {
         const accX = centerX - 22 - (idx % 2) * 12;
         html += `<text x="${accX}" y="${y + 5}" font-size="18" font-weight="bold" fill="${noteColor}">${ACC_SYM[n.acc]}</text>`;
       }
-      // 提示或作答後顯示右側音名標記
       if (showHints) {
         const labelX = centerX + 28 + (idx % 2) * 24;
         const bassSuffix = (highlightBass && idx === 0) ? " (Bass)" : "";
